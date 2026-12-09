@@ -260,7 +260,7 @@ function comparar(){
   const pesadoA=peso(a)>=peso(b),primero=pesadoA?a:b,segundo=pesadoA?b:a;
   let extra='';
   if(L.sim>=.85)extra='Son casi iguales: juntos no cambian mucho, solo se refuerza el olor y dura más.';
-  else if(com.size)extra=`Los une ${com.size>1?'lo':'el acorde'} ${esc(yLista([...com].slice(0,3).map(z=>z.toLowerCase())))} que tienen los dos.`;
+  else if(com.size)extra=`Comparten ${com.size>1?'los acordes':'el acorde'} ${esc(yLista([...com].slice(0,3).map(z=>z.toLowerCase())))}, ${com.size>1?'que unen':'que une'} la mezcla.`;
   else extra='No comparten acordes: cada uno pone algo distinto.';
   const ojo=L.choque?`<p class="ojo">Ojo: lo ${esc(L.choque.a.toLowerCase())} de ${esc(A[1])} choca con lo ${esc(L.choque.b.toLowerCase())} de ${esc(B[1])}.</p>`:'';
   const ojoTemp=L.temp<.45?`<p class="ojo">Uno es más de ${temporadaFuerte(a)} y el otro de ${temporadaFuerte(b)}.</p>`:'';
