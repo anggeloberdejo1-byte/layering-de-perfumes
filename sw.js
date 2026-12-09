@@ -1,6 +1,6 @@
 // Layering Arpeggio — service worker: guarda la página para abrirla sin internet.
 // crear_layering.py cambia VERSION cada vez que cambia la página, así el celular baja lo nuevo.
-const VERSION = '1a2add137d';
+const VERSION = 'f06a735940';
 const BASE = 'layering-' + VERSION;
 const FUENTES = 'layering-fuentes';
 
