@@ -222,7 +222,7 @@ function proporcion(a,b){const pa=peso(a),pb=peso(b);let x=.5+(pb-pa)/(pa+pb)*1.
 const DISPAROS={.3:[1,2],.4:[2,3],.5:[2,2],.6:[3,2],.7:[2,1]};
 const pct=x=>Math.round(x*100)+'%';
 
-const st={a:'',b:'',ver:false,genero:'todos',seccion:'',prop:null};
+const st={a:'',b:'',ver:false,genero:'todos',seccion:'',prop:null,min:.4};
 function tags(c){const p=BY[c];return `<div class="tags"><span class="code">${c}</span><span class="tag ${p[3]=='H'?'h':'m'}">${gen(c)}</span><span class="tag f">${esc(p[4])}</span><span class="tag f">${SECCIONES.find(s=>s.id==p[6]).nombre}</span></div>`}
 function picker(slot,lugar){return `<span class="label">${lugar}</span><div class="pick"><input type="search" data-slot="${slot}" placeholder="Nombre, marca o código (ej. E44)" autocomplete="off"><div class="opts" id="opts-${slot}"></div></div>`}
 function elegido(slot,c,lugar){const p=BY[c];return `<span class="label">${lugar}</span><button class="quitar" data-quitar="${slot}">Cambiar</button>
@@ -291,7 +291,7 @@ function comparar(){
 function temporadaFuerte(k){const t=temporadas(k);if(!t)return 'otra época';return ['invierno','primavera','verano','otoño'][t.indexOf(Math.max(...t))]}
 function lista(base){
   const g=BY[base][3];
-  return PERFUMES.filter(x=>x[0]!=base&&(st.genero=='todos'||x[3]==g)&&(!st.seccion||x[6]==st.seccion)).map(x=>[x[0],layering(base,x[0]).score]).sort((p,q)=>q[1]-p[1]).slice(0,12);
+  return PERFUMES.filter(x=>x[0]!=base&&(st.genero=='todos'||x[3]==g)&&(!st.seccion||x[6]==st.seccion)).map(x=>[x[0],layering(base,x[0]).score]).sort((p,q)=>q[1]-p[1]).filter(([,v])=>v>=st.min-1e-9);
 }
 function sugerencias(){
   const base=st.a||st.b;
@@ -301,6 +301,8 @@ function sugerencias(){
   return `<h2>Combina bien con ${esc(BY[base][1])} <span class="code">${base}</span></h2>
     <div class="filtros"><span class="label">Género</span>${chip('genero','todos','Todos')}${chip('genero','mismo','Mismo género')}
       <span class="label" style="margin-left:12px">Sección</span>${chip('seccion','','Todas')}${SECCIONES.map(s=>chip('seccion',s.id,s.nombre)).join('')}</div>
+    <div class="filtros"><span class="label">Compatibles desde</span>${[.8,.7,.6,.5,.4,0].map(v=>chip('min',v,v?Math.round(v*100)+'%':'Todos')).join('')}</div>
+    <p class="leyenda">${L.length} perfume${L.length==1?'':'s'}, del más compatible al menos.</p>
     <div class="sgrid">${L.map(([k,v])=>{const x=proporcion(base,k);return `<button class="sc" data-elegir="${libre}" data-c="${k}"><span class="im">${img(k)}</span><b>${esc(BY[k][1])}</b><small>${k} · ${esc(BY[k][2])}</small><i>${pct(v)} compatibles</i><em>${Math.round(x*100)}% + ${Math.round((1-x)*100)}%</em></button>`}).join('')||'<p class="vacio">No hay perfumes con ese filtro.</p>'}</div>
     <p class="leyenda">El primer porcentaje es de ${esc(BY[base][1])}, el segundo del que se le suma.</p>
     <div class="copiar"><button class="btn ghost" id="copiar">Copiar recomendación para WhatsApp</button><span id="copiado"></span></div>`;
@@ -326,7 +328,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#irBtn')){st.ver=true;pintar();$('.resumen').scrollIntoView({behavior:'smooth',block:'start'});return}
   const p=e.target.closest('[data-prop]');if(p){st.prop=p.dataset.prop=='auto'?null:+p.dataset.prop;const y=scrollY;pintar();scrollTo(0,y);return}
   const q=e.target.closest('[data-quitar]');if(q){st[q.dataset.quitar]='';st.ver=false;st.prop=null;pintar();return}
-  const f=e.target.closest('[data-filtro]');if(f){st[f.dataset.filtro]=f.dataset.v;pintar();return}
+  const f=e.target.closest('[data-filtro]');if(f){st[f.dataset.filtro]=f.dataset.filtro=='min'?+f.dataset.v:f.dataset.v;const y=scrollY;pintar();scrollTo(0,y);return}
   if(e.target.closest('#copiar')){const t=textoRecomendacion();
     try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}
     $('#copiado').textContent='Copiado. Pégalo en el chat.';return}
