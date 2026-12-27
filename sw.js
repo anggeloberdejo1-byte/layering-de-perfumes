@@ -1,6 +1,6 @@
 // Layering Arpeggio — service worker: guarda la página para abrirla sin internet.
 // crear_layering.py cambia VERSION cada vez que cambia la página, así el celular baja lo nuevo.
-const VERSION = 'f06a735940';
+const VERSION = 'f06a735940-2';
 const BASE = 'layering-' + VERSION;
 const FUENTES = 'layering-fuentes';
 
@@ -17,9 +17,11 @@ self.addEventListener('install', e => {
     .then(() => self.skipWaiting()));
 });
 
+// Borra solo versiones viejas de ESTA app.
+// Las otras apps de Anggelo comparten la misma dirección y el mismo almacén: sus cachés no se tocan.
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== BASE && k !== FUENTES) await caches.delete(k);
+    for (const k of await caches.keys()) if (k.startsWith('layering-') && k !== BASE && k !== FUENTES) await caches.delete(k);
     await self.clients.claim();
   })());
 });
